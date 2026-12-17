@@ -26,3 +26,7 @@ San asked for a plain-text guide to hand to the thread that will write or revise
 ## Status
 
 Guide delivered to San in the thread. No code or results changed.
+
+## Follow-up: general version (2026-12-17)
+
+San asked for a second version that works for any report. Written as `margingraph/report/plagiarism_guide_general.txt` in the project's shared files, next to the first guide. Same structure (how checkers work, 12 kinds of flagged passages with fixes, 10 rules, 8-step workflow, checklist), with nothing specific to MarginGraph.
