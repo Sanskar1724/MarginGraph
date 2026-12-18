@@ -1,6 +1,6 @@
 # MarginGraph work log
 
-*A record of every piece of work on this project: who asked, what was done, where it lives, and what came out. Last updated 2026-10-26 12:15 UTC.*
+*A record of every piece of work on this project: who asked, what was done, where it lives, and what came out. Last updated 2026-12-18 UTC.*
 
 Each work thread keeps its own detailed log in [`docs/worklog/`](worklog/). This page is the index. Results quoted anywhere in the log come from [`RESULTS.md`](RESULTS.md); nothing is a target number.
 
@@ -30,6 +30,7 @@ Each work thread keeps its own detailed log in [`docs/worklog/`](worklog/). This
 | 22 | Add technical paper to GitHub profile | 2026-11-06 05:56 | PR into `main` (see the thread) | `claude/project-thread-ci4yg4` | Technical paper section in this README; paper line on the profile card (pushed to profile main) | [technical-paper-links.md](worklog/technical-paper-links.md) |
 | 23 | Find dataset with real cost and price | 2026-11-08 06:23 | PR into `main` (see the thread) | `claude/project-thread-92ayxw` | 7 datasets shortlisted; AdventureWorks run on its own cost and stock: LightGBM +5.4 Hit@10, MILP λ=0.5 +59% add-on profit (−2.2 pts hit), 0 floor breaks; 30-day sim +106% | [real-cost-dataset.md](worklog/real-cost-dataset.md) |
 | 24 | Publish paper in a journal | 2026-12-10 13:44 | PR into `main` (see the thread) | `claude/project-thread-q0rdsc` | 5 journals shortlisted; recommend Electronic Commerce Research and Applications (Elsevier, Q1 SCIE/SSCI, free subscription route); preprint label stays until acceptance | [journal-submission.md](worklog/journal-submission.md) |
+| 25 | Push one commit to MarginGraph | 2026-12-18 15:59 | PR into `main` (see the thread) | `claude/project-thread-u02yzz` | Service startup moved from deprecated `on_event` to a FastAPI `lifespan` handler, with a new preload test; service warnings gone | [service.md](worklog/service.md#update-2026-12-18-fastapi-lifespan-startup) |
 
 PRs #1 to #9 were merged into `main` by the repo cleanup on 2026-10-26 (pushed directly, so GitHub shows them as closed). The cleanup itself is logged in [repo-cleanup.md](worklog/repo-cleanup.md): merge order, the two conflicts and how they were resolved, the test run (59 passed, 1 skipped), the restructure, and the new branches.
 
