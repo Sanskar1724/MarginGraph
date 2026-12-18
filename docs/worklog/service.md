@@ -107,3 +107,10 @@ The dashboard adapter was pointed at the service DB (`MARGINGRAPH_EVENTS_DB=data
 * A profit claim needs a few thousand real checkouts per arm; the replays here are about 500 per arm and inconclusive on profit.
 * Bundles use dense item-item matrices (259 MB at 4,700 items); a 50,000-item store needs sparse neighbour lists.
 * The full Docker compose stack (Postgres + Redis + Caddy) was not run as containers here; the same Postgres and Redis setup was tested with native servers.
+
+## Update 2026-12-18: FastAPI lifespan startup
+
+* **Asked by:** San ("Give one commit and push on this project").
+* **What:** `create_app()` in `src/margingraph/service/app.py` used `@app.on_event("startup")` to warm the model cache. FastAPI deprecates `on_event`, and every service test printed two `DeprecationWarning`s for it. The preload now runs from a `lifespan` context manager, the same pattern `src/margingraph/api.py` already uses. Behaviour is unchanged: when `preload_models` is on, active store models load in a background thread at startup.
+* **Test added:** `test_startup_preloads_active_models` turns preload on, stubs the store list and registry, starts the app and checks the active model was loaded.
+* **Run (Claude container, 2026-12-18):** full suite before the change 92 passed, 1 skipped; `tests/test_service.py` after the change 20 passed with no `on_event` warnings; `ruff check` clean.

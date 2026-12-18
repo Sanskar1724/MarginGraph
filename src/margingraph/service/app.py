@@ -17,6 +17,7 @@ import secrets
 import threading
 import time
 import uuid
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Any
 
@@ -178,15 +179,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.admin_key == DEV_ADMIN_KEY:
         log.warning("using the development admin key; set MARGINGRAPH_ADMIN_KEY before going live")
     svc = Service(settings)
-    app = FastAPI(
-        title="MarginGraph",
-        version=__version__,
-        description="Margin-aware checkout add-on recommendations for retail stores.",
-    )
-    app.state.svc = svc
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
-
-    @app.on_event("startup")
     def preload() -> None:
         # load active models in the background so the first checkout isn't a cold start
         def job():
@@ -200,6 +192,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         if settings.preload_models:
             threading.Thread(target=job, daemon=True).start()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        preload()
+        yield
+
+    app = FastAPI(
+        title="MarginGraph",
+        version=__version__,
+        description="Margin-aware checkout add-on recommendations for retail stores.",
+        lifespan=lifespan,
+    )
+    app.state.svc = svc
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
 
     @app.middleware("http")
     async def count_requests(request: Request, call_next):

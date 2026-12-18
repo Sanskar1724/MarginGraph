@@ -1,9 +1,11 @@
 """Production service tests on the tiny synthetic fixture (code checks only)."""
+import dataclasses
 import hashlib
 import hmac
 import io
 import json
 import os
+import time
 
 import pandas as pd
 import pytest
@@ -324,3 +326,20 @@ def test_import_sync_folder_keeps_unknown_costs_unrecommendable(tmp_path, tiny_c
     d = c.post("/v1/recommend", headers={"X-API-Key": creds["api_key"]}, json={"basket": [items[0]]}).json()
     costed = set(db.load_products(app.state.svc.engine, "synced").dropna(subset=["unit_cost"])["item"])
     assert d["addons"] and all(a["item"] in costed for a in d["addons"])
+
+
+def test_startup_preloads_active_models(tmp_path, monkeypatch):
+    """The lifespan hook warms the model cache so the first checkout isn't a cold start."""
+    st = dataclasses.replace(_settings(tmp_path), preload_models=True)
+    app = create_app(st)
+    svc = app.state.svc
+    seen = []
+    monkeypatch.setattr(db, "list_stores", lambda _eng: [{"store_id": "shop"}])
+    monkeypatch.setattr(svc, "model_info", lambda sid: {"version": "v1", "path": "p"})
+    monkeypatch.setattr(svc.registry, "get", lambda sid, ver, path: seen.append((sid, ver, path)))
+    with TestClient(app):
+        for _ in range(100):
+            if seen:
+                break
+            time.sleep(0.01)
+    assert seen == [("shop", "v1", "p")]
